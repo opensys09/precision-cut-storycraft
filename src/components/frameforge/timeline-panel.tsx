@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Crosshair, Scissors, Trash2, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -57,17 +57,68 @@ export function TimelinePanel({
   const timelineWidth = Math.max(680, Math.ceil(durationSeconds * pixelsPerSecond));
   const playheadX = timeToSeconds(playhead) * pixelsPerSecond;
   const fps = fpsToNumber(project.fps);
-  const frameCount = Math.ceil(durationSeconds * fps);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const gutterRef = useRef<HTMLDivElement>(null);
+  const previousScale = useRef(pixelsPerSecond);
+  const [viewport, setViewport] = useState({ start: 0, end: 0 });
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    const gutter = gutterRef.current;
+    if (!scroller || !gutter) return;
+
+    // Preserve the time at the visible left edge when the zoom changes.
+    scroller.scrollLeft = Math.min(
+      Math.max(0, timelineWidth + 120 - scroller.clientWidth),
+      (scroller.scrollLeft / previousScale.current) * pixelsPerSecond,
+    );
+    previousScale.current = pixelsPerSecond;
+    function measure() {
+      if (!scroller || !gutter) return;
+      const width = Math.max(0, scroller.clientWidth - gutter.getBoundingClientRect().width);
+      const start = scroller.scrollLeft;
+      const end = start + width;
+      setViewport((current) =>
+        current.start === start && current.end === end ? current : { start, end },
+      );
+    }
+    measure();
+    scroller.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    const observer =
+      typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
+    observer?.observe(scroller);
+    observer?.observe(gutter);
+    return () => {
+      scroller.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+      observer?.disconnect();
+    };
+  }, [pixelsPerSecond, timelineWidth]);
+
   const preciseMarks = mode === "precision" && zoom >= 8;
-  const marks = preciseMarks
-    ? Array.from({ length: frameCount + 1 }, (_, frame) => ({
-        position: frame / fps,
-        label: frame % 5 === 0 ? String(frame) : "",
-      }))
-    : Array.from({ length: Math.ceil(durationSeconds) + 1 }, (_, second) => ({
-        position: second,
-        label: `${second}s`,
-      }));
+  const unitsPerSecond = preciseMarks ? fps : 1;
+  // A small pixel overscan keeps labels at the edges intact. Work is bounded
+  // by viewport width, never by the duration or total frame count.
+  const firstMark = Math.max(
+    0,
+    Math.floor(((viewport.start - 64) / pixelsPerSecond) * unitsPerSecond),
+  );
+  const lastMark = Math.min(
+    Math.floor(timeToSeconds(project.duration) * unitsPerSecond + 1e-9),
+    Math.ceil(((viewport.end + 64) / pixelsPerSecond) * unitsPerSecond),
+  );
+  const marks = Array.from(
+    { length: viewport.end > viewport.start ? Math.max(0, lastMark - firstMark + 1) : 0 },
+    (_, offset) => {
+      const index = firstMark + offset;
+      return {
+        index,
+        position: preciseMarks ? timeToSeconds(frameToTime(index, project.fps)) : index,
+        label: preciseMarks ? (index % 5 === 0 ? String(index) : "") : `${index}s`,
+      };
+    },
+  );
 
   function seekFromPointer(event: MouseEvent<HTMLButtonElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -147,10 +198,17 @@ export function TimelinePanel({
           </span>
         </div>
       </div>
-      <div className="editor-scroll flex-1 overflow-auto">
+      <div
+        ref={scrollRef}
+        data-testid="timeline-scroll"
+        className="editor-scroll flex-1 overflow-auto"
+      >
         <div className="min-w-[720px]" style={{ width: timelineWidth + 120 }}>
           <div className="grid grid-cols-[88px_minmax(0,1fr)] sm:grid-cols-[120px_minmax(0,1fr)]">
-            <div className="sticky left-0 z-20 border-r bg-panel px-2 py-2 text-[10px] text-muted-foreground">
+            <div
+              ref={gutterRef}
+              className="sticky left-0 z-20 border-r bg-panel px-2 py-2 text-[10px] text-muted-foreground"
+            >
               Tracks
             </div>
             <button
@@ -160,9 +218,11 @@ export function TimelinePanel({
               style={{ width: timelineWidth }}
               onClick={seekFromPointer}
             >
-              {marks.map((mark, index) => (
+              {marks.map((mark) => (
                 <span
-                  key={`${mark.position}-${index}`}
+                  key={`${preciseMarks ? "frame" : "second"}-${mark.index}`}
+                  data-testid="timeline-ruler-mark"
+                  data-mark-index={mark.index}
                   className="absolute top-0 h-full border-l border-border"
                   style={{ left: mark.position * pixelsPerSecond }}
                 >
