@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## FrameForge architecture
+
+- FrameForge is local-first: the React editor talks to a future Tauri/Rust runtime through the versioned contract in `src/lib/frameforge/contract.ts`; FFmpeg, proxies and provider credentials stay behind that boundary.

@@ -1,23 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { FrameForgeEditor } from "@/components/frameforge/frameforge-editor";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "FrameForge — editor local de vídeo" },
+      {
+        name: "description",
+        content:
+          "Editor visual com timeline de precisão, motion presets, IA modular e renderização local.",
+      },
+      { property: "og:title", content: "FrameForge — editor local de vídeo" },
+      {
+        property: "og:description",
+        content:
+          "Precisão de frame, keyframes avançados e assistente de edição em uma interface Fast/Pro.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: FrameForgePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+function FrameForgePage() {
+  return <FrameForgeEditor />;
 }
