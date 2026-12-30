@@ -4,7 +4,7 @@
 
 FrameForge será um editor de vídeo **desktop, local-first**, com interface inspirada no CapCut e precisão profissional. A interface usará React/TypeScript dentro de um shell Tauri; um núcleo local em Rust coordenará arquivos, tarefas e plugins, e o FFmpeg fará decodificação, proxies e renderização.
 
-A tecnologia web será usada na interface, mas não ficará sozinha responsável pelo trabalho pesado. O aplicativo desktop terá acesso direto a arquivos, codecs, processos e aceleração de hardware. Nuvem e colaboração serão extensões opcionais.
+A tecnologia web será usada na interface, mas não ficará sozinha responsável pelo trabalho pesado. O aplicativo desktop terá acesso direto a arquivos, codecs, processos e aceleração de hardware. Nuvem e colaboração serão opcionais.
 
 Princípios:
 - Edição e exportação funcionam sem internet; apenas conectores externos exigem rede.
@@ -85,7 +85,7 @@ Dublagem automática:
 
 ## 6. Assistente de edição por linguagem natural
 
-Exemplos: “corte os silêncios deste clip”, “aplique meu preset Punch-In nos títulos” e “duble esta cena em inglês mantendo o ritmo”.
+Exemplos: “corte os silêncios” e “aplique Punch-In nos títulos”.
 
 Fluxo:
 1. Capturar comando, seleção, playhead, sequência e capacidades disponíveis.
