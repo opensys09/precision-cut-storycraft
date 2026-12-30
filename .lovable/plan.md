@@ -1,4 +1,4 @@
-# FrameForge — especificação completa
+# FrameForge — especificação
 
 ## 1. Visão e plataforma
 
