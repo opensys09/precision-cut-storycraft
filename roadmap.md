@@ -8,6 +8,7 @@
 - [x] Assistente com ferramentas iniciais, plano e confirmação.
 - [x] Painel de proxies/cache e manifestos de conectores de IA.
 - [x] Testes do núcleo e verificação em 390, 768 e 1280 px.
+- [x] Fluxo de teste local documentado em TESTE-LOCAL.md; edições e downloads verificados, simulações e dependências desktop separadas.
 
 ## Dependências externas para a próxima etapa
 - [ ] Runtime Tauri/Rust e transporte real dos comandos — requer empacotamento desktop.
